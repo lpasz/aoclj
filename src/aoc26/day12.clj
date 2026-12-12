@@ -35,17 +35,6 @@
                {:recursive-mode (recursive-mode rm) :mundane-mode (mundane-mode mm)}]))
        (into {})))
 
-; (defn recursive-expand-once [m rm]
-;   (mapcat (fn [line]
-;             (apply map concat
-;                    (for [itm line] (:recursive-mode (m itm))))) rm))
-
-; (defn recursive-expand [m rounds rm]
-;   (loop [rounds rounds rm rm]
-;     (if (= rounds 0)
-;       rm
-;       (recur (dec rounds) (recursive-expand-once m rm)))))
-
 (defn door-distances [mm]
   (let [mid (middle-entries mm)]
     (->> mid
@@ -60,17 +49,15 @@
 (defn mundane-precalc [m]
   (update-vals m #(assoc % :distances (door-distances (:mundane-mode %)))))
 
-(def opposite {:up :down :down :up :left :right :right :left})
-
 (defn door-graph [m mtx]
   (->> mtx
        (mapcat (fn [[coord letter]]
                  (->> (get-in m [letter :distances])
-                      (filter (comp seq second))
+                      (c/reject (comp empty? second))
                       (map (fn [[dir row]]
                              [[coord dir]
                               (-> (update-keys row #(vector coord %))
-                                  (assoc [(c/move dir coord) (opposite dir)] 1))])))))
+                                  (assoc [(c/move dir coord) (c/oposite-dir dir)] 1))])))))
        (into {})))
 
 (defn recursive-distances [m rm]
