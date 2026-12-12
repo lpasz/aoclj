@@ -601,7 +601,7 @@
        (into (sorted-map))))
 
 (defn matrix-to-unweighted-graph
-  ([mtx] (matrix-to-unweighted-graph mtx (returns true)))
+  ([mtx] (matrix-to-unweighted-graph mtx some?))
   ([mtx valid?]
    (->> mtx
         (filter #(valid? (second %)))
