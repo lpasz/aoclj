@@ -46,7 +46,9 @@
                             (into {}))])))
          (into {}))))
 
-(defn mundane-precalc [m]
+(defn mundane-precalc
+  "reduces a room to a door-to-door distances"
+  [m]
   (update-vals m #(assoc % :distances (door-distances (:mundane-mode %)))))
 
 (defn door-graph [m mtx]
@@ -60,7 +62,9 @@
                                   (assoc [(c/move dir coord) (c/oposite-dir dir)] 1))])))))
        (into {})))
 
-(defn recursive-distances [m rm]
+(defn recursive-distances
+  "reduces a room of rooms, but door-to-door as cost"
+  [m rm]
   (let [mtx (c/to-matrix rm)
         g (door-graph m mtx)
         mid (middle-entries mtx)]
